@@ -123,13 +123,13 @@ class UploadLocalFileTransferTest {
     }
 
     @Test
-    fun `copy returns local storage not copied when source is missing`() {
+    fun `copy returns local file not found when source is missing`() {
         val missingSource = targetFile(MISSING_NAME)
 
         val result = createTransfer(originalStoragePath = missingSource.absolutePath)
             .copy(missingSource, targetFile(TARGET_NAME))
 
-        assertEquals(ResultCode.LOCAL_STORAGE_NOT_COPIED, result.code)
+        assertEquals(ResultCode.LOCAL_FILE_NOT_FOUND, result.code)
     }
 
     @Test
@@ -163,12 +163,12 @@ class UploadLocalFileTransferTest {
     }
 
     @Test
-    fun `copy returns local storage not copied when content resolver returns null`() {
+    fun `copy returns local file not found when content resolver returns null`() {
         every { contentResolver.openInputStream(contentUri) } returns null
 
         val result = createTransfer(originalStoragePath = CONTENT_URI).copy(sourceFile, targetFile(TARGET_NAME))
 
-        assertEquals(ResultCode.LOCAL_STORAGE_NOT_COPIED, result.code)
+        assertEquals(ResultCode.LOCAL_FILE_NOT_FOUND, result.code)
     }
 
     @Test

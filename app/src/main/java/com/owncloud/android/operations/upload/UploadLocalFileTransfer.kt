@@ -107,6 +107,13 @@ class UploadLocalFileTransfer(
             } else {
                 copyContents(sourceFile, targetFile)
             }
+        } catch (e: FileNotFoundException) {
+            if (isSourceMissing(sourceFile, targetFile)) {
+                Log_OC.e(TAG, "Source file no longer exists: $originalStoragePath", e)
+                return RemoteOperationResult<Any>(ResultCode.LOCAL_FILE_NOT_FOUND)
+            }
+            Log_OC.e(TAG, "Could not copy $originalStoragePath to $targetPath", e)
+            return RemoteOperationResult<Any>(ResultCode.LOCAL_STORAGE_NOT_COPIED)
         } catch (e: Exception) {
             Log_OC.e(TAG, "Could not copy $originalStoragePath to $targetPath", e)
             return RemoteOperationResult<Any>(ResultCode.LOCAL_STORAGE_NOT_COPIED)
@@ -120,6 +127,16 @@ class UploadLocalFileTransfer(
         Log_OC.d(TAG, "Copied $originalStoragePath to $targetPath, size: ${targetFile.length()} bytes")
 
         return RemoteOperationResult<Any>(ResultCode.OK)
+    }
+
+    private fun isSourceMissing(sourceFile: File, targetFile: File): Boolean {
+        if (!originalStoragePath.startsWith(UriUtils.URI_CONTENT_SCHEME)) {
+            return !sourceFile.exists()
+        }
+        // The target file was just created above, so a FileNotFoundException
+        // while its parent folder still exists comes from opening the
+        // content URI, i.e. the source is gone.
+        return targetFile.parentFile?.isDirectory == true
     }
 
     @Throws(IOException::class)
